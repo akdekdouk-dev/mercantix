@@ -1,5 +1,6 @@
 "use client";
 import Strategy from "./strategy";
+import SupplierLive from "./supplier-live";
 import Seasonal from "./seasonal";
 import ObservedCatalog from "./observed-catalog";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
@@ -75,7 +76,7 @@ const metadata: Record<Page, [string, string]> = {
   ],
   sourcing: [
     "Supplier Sourcing",
-    "Comparez les offres des grossistes fictifs, les minimums et délais.",
+    "Recherchez et comparez les offres réelles Alibaba et 1688.",
   ],
   products: [
     "Product Explorer",
@@ -219,6 +220,7 @@ const uniqueId = () => crypto.randomUUID();
 
 export default function Dashboard() {
   const [page, setPage] = useState<Page>("overview");
+  useEffect(() => { if (new URLSearchParams(window.location.search).get("section") === "sourcing") setPage("sourcing"); }, []);
   const [open, setOpen] = useState(false);
   const [country, setCountry] = useState("all");
   const [query, setQuery] = useState("");
@@ -508,7 +510,7 @@ export default function Dashboard() {
           </div>
           <div className="top-actions">
             <span className="demo-pill">
-              <span /> MODE DÉMO
+              <span /> {page === "sourcing" ? "LIVE" : "MODE DÉMO"}
             </span>
             <button
               className="icon-btn"
@@ -538,13 +540,12 @@ export default function Dashboard() {
               <h1>{metadata[page][0]}</h1>
               <p>{metadata[page][1]}</p>
             </div>
-            <span className="date">Jeu de données : 27 déc. 2026</span>
+            {page !== "sourcing" && <span className="date">Jeu de données : 27 déc. 2026</span>}
           </div>
           <div className="notice">
             <Info size={18} />
             <span>
-              Données commerciales fictives hors modules Strategy et Real Price Research. Calculs HT indicatifs, aucun
-              fournisseur ni compte marketplace connecté. Les liens produits ouvrent des recherches de produits similaires, pas des fiches vérifiées.
+              {page === "sourcing" ? "Offres fournisseurs récupérées via API.SH. Prix affichés à confirmer ; aucun achat ni estimation de marge réelle." : "Données commerciales fictives dans les modules de simulation. Supplier Sourcing interroge les fournisseurs via API.SH ; Strategy utilise des statistiques publiques. Aucun compte de vente connecté."}
             </span>
           </div>
           {message && (
@@ -744,6 +745,8 @@ export default function Dashboard() {
           )}
           {page === "sourcing" && (
             <>
+              <SupplierLive />
+              <details className="panel"><summary className="panel-note">Afficher le catalogue de démonstration (fictif)</summary>
               <div className="supplier-grid">
                 {suppliers.map((s) => (
                   <div className="panel supplier" key={s.id}>
@@ -810,6 +813,7 @@ export default function Dashboard() {
                   <Empty>Aucune offre.</Empty>
                 )}
               </Card>
+            </details>
             </>
           )}
           {page === "products" && (

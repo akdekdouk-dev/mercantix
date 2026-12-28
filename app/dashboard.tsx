@@ -1,5 +1,6 @@
 "use client";
 import Strategy from "./strategy";
+import ObservedCatalog from "./observed-catalog";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import {
   Activity,
@@ -55,6 +56,7 @@ const nav = [
   { id: "procurement", label: "Procurement", icon: ShoppingCart },
   { id: "inventory", label: "Inventory", icon: Warehouse },
   { id: "sales", label: "Sales", icon: Store },
+  { id: "observed", label: "Real Price Research", icon: PackageSearch },
   { id: "strategy", label: "Logistics & Market Strategy", icon: Globe2 },
   { id: "risk", label: "Risk & Profitability", icon: ShieldCheck },
 ] as const;
@@ -92,6 +94,7 @@ const metadata: Record<Page, [string, string]> = {
     "Sales",
     "Simulez la vente au détail d’unités de votre propre stock.",
   ],
+  observed: ["Real Price Research", "Prix publics observés et import autorisé."],
   strategy: ["Logistics & Market Strategy", "Données publiques et comparaison des scénarios européens."],
   risk: [
     "Risk & Profitability",
@@ -537,7 +540,7 @@ export default function Dashboard() {
           <div className="notice">
             <Info size={18} />
             <span>
-              Données commerciales fictives hors module Strategy. Calculs HT indicatifs, aucun
+              Données commerciales fictives hors modules Strategy et Real Price Research. Calculs HT indicatifs, aucun
               fournisseur ni compte marketplace connecté. Les liens produits ouvrent des recherches de produits similaires, pas des fiches vérifiées.
             </span>
           </div>
@@ -555,6 +558,7 @@ export default function Dashboard() {
               </button>
             </div>
           )}
+          {page === "observed" && <ObservedCatalog />}
           {page === "strategy" && <Strategy />}
           {page === "overview" && (
             <>

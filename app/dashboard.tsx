@@ -99,6 +99,26 @@ const metadata: Record<Page, [string, string]> = {
   ],
 };
 
+// Demo SKUs have no verified listing. These links open searches, not matched products.
+const searchTerms: Record<string, string> = {
+  p1: "desk organizer", p2: "500 ml stainless steel water bottle",
+  p3: "foldable laptop stand", p4: "storage boxes set",
+  p5: "travel pouch", p6: "desk mat",
+};
+function ProductLinks({ id, name, country }: { id: string; name: string; country?: string }) {
+  const term = searchTerms[id] ?? name;
+  const domains: Record<string, string> = { FR: "www.amazon.fr", DE: "www.amazon.de", ES: "www.amazon.es" };
+  const domain = domains[country ?? "FR"] ?? domains.FR;
+  const retail = new URL("https://" + domain + "/s");
+  retail.searchParams.set("k", term);
+  const wholesale = new URL("https://www.alibaba.com/trade/search");
+  wholesale.searchParams.set("SearchText", term);
+  return <div className="flex flex-wrap gap-2 mt-1 text-xs">
+    <a className="underline" href={wholesale.href} target="_blank" rel="noopener noreferrer" title="Recherche de produits similaires, aucune offre vérifiée">Voir similaires (gros) ↗</a>
+    <a className="underline" href={retail.href} target="_blank" rel="noopener noreferrer" title="Recherche de produits similaires, aucun prix vérifié">Voir similaires (détail) ↗</a>
+  </div>;
+}
+
 function Card({
   title,
   children,
@@ -387,6 +407,7 @@ export default function Dashboard() {
             <td>
               <b>{o.product.name}</b>
               <small>{o.supplier.name}</small>
+              <ProductLinks id={o.product.id} name={o.product.name} country={o.market.country} />
             </td>
             <td>
               {o.market.country}
@@ -517,7 +538,7 @@ export default function Dashboard() {
             <Info size={18} />
             <span>
               Données commerciales fictives hors module Strategy. Calculs HT indicatifs, aucun
-              fournisseur ni compte marketplace connecté.
+              fournisseur ni compte marketplace connecté. Les liens produits ouvrent des recherches de produits similaires, pas des fiches vérifiées.
             </span>
           </div>
           {message && (
@@ -760,6 +781,7 @@ export default function Dashboard() {
                             {products.find((p) => p.id === o.productId)?.name}
                           </b>
                           <small>{o.id.toUpperCase()}</small>
+                          <ProductLinks id={o.productId} name={products.find(p => p.id === o.productId)?.name ?? ""} />
                         </td>
                         <td>
                           {suppliers.find((s) => s.id === o.supplierId)?.name}
@@ -810,6 +832,7 @@ export default function Dashboard() {
                     <tr key={p.id}>
                       <td>
                         <b>{p.name}</b>
+                        <ProductLinks id={p.id} name={p.name} />
                       </td>
                       <td>{p.sku}</td>
                       <td>{p.category}</td>

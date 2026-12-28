@@ -715,3 +715,22 @@ main {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* Live sourcing uses the dashboard's existing design system. */
+.sidebar nav {overflow-y:auto; min-height:0; flex-shrink:1;}
+.live-form {display:grid;grid-template-columns:minmax(140px,1fr) minmax(0,2fr) auto;gap:14px;align-items:end;padding:20px;}
+.live-submit {display:flex;align-items:center;justify-content:center;gap:8px;}
+.live-offers {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px;}
+.live-offer {padding:18px;display:flex;flex-direction:column;gap:12px;margin:0;min-width:0;}
+.live-offer-top {display:flex;justify-content:space-between;align-items:center;color:var(--accent);}
+.live-offer h3 {font-size:15px;line-height:1.45;font-weight:700;margin:0;overflow-wrap:anywhere;}
+.live-supplier {display:flex;gap:6px;align-items:flex-start;color:var(--muted);font-size:12px;margin:0;overflow-wrap:anywhere;}
+.live-supplier svg {flex:none;}
+.live-price {display:grid;grid-template-columns:1fr 1fr;gap:12px;background:#f1f8f7;padding:12px;border-radius:8px;margin-top:auto;}
+.live-price small {display:block;color:var(--muted);font-size:11px;margin-bottom:5px;}
+.live-price strong {font-size:22px;color:var(--accent);overflow-wrap:anywhere;}
+.live-price b {font-size:13px;overflow-wrap:anywhere;}
+.live-link {display:flex;align-items:center;justify-content:space-between;color:var(--accent);font-weight:700;font-size:12px;padding-top:10px;border-top:1px solid var(--line);}
+.live-link:hover {text-decoration:underline;}
+.live-metrics .metric strong {font-size:21px;}
+@media(max-width:780px){.live-form {grid-template-columns:1fr;padding:15px;}.live-offers {grid-template-columns:1fr;gap:12px;}.live-metrics .metric strong {font-size:17px;}}

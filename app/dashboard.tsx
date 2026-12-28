@@ -1,5 +1,6 @@
 "use client";
 import Strategy from "./strategy";
+import Seasonal from "./seasonal";
 import ObservedCatalog from "./observed-catalog";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import {
@@ -49,6 +50,7 @@ import {
 
 const nav = [
   { id: "overview", label: "Vue d’ensemble", icon: LayoutDashboard },
+  { id: "seasonal", label: "Seasonal & Event Intelligence", icon: Activity },
   { id: "market", label: "Market Intelligence", icon: ChartNoAxesCombined },
   { id: "sourcing", label: "Supplier Sourcing", icon: Globe2 },
   { id: "products", label: "Product Explorer", icon: PackageSearch },
@@ -66,6 +68,7 @@ const metadata: Record<Page, [string, string]> = {
     "Vue d’ensemble",
     "Pilotez vos opportunités de commerce de gros et de revente au détail.",
   ],
+  seasonal: ["Seasonal & Event Intelligence", "Anticipez les événements et les fenêtres d’achat."],
   market: [
     "Market Intelligence",
     "Comparez des prix, historiques et estimations fictifs par marché.",
@@ -559,6 +562,7 @@ export default function Dashboard() {
             </div>
           )}
           {page === "observed" && <ObservedCatalog />}
+          {page === "seasonal" && <Seasonal />}
           {page === "strategy" && <Strategy />}
           {page === "overview" && (
             <>

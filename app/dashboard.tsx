@@ -1,4 +1,5 @@
 "use client";
+import Strategy from "./strategy";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import {
   Activity,
@@ -54,6 +55,7 @@ const nav = [
   { id: "procurement", label: "Procurement", icon: ShoppingCart },
   { id: "inventory", label: "Inventory", icon: Warehouse },
   { id: "sales", label: "Sales", icon: Store },
+  { id: "strategy", label: "Logistics & Market Strategy", icon: Globe2 },
   { id: "risk", label: "Risk & Profitability", icon: ShieldCheck },
 ] as const;
 type Page = (typeof nav)[number]["id"];
@@ -90,6 +92,7 @@ const metadata: Record<Page, [string, string]> = {
     "Sales",
     "Simulez la vente au détail d’unités de votre propre stock.",
   ],
+  strategy: ["Logistics & Market Strategy", "Données publiques et comparaison des scénarios européens."],
   risk: [
     "Risk & Profitability",
     "Testez la sensibilité de vos marges aux variations de prix et de coûts.",
@@ -513,7 +516,7 @@ export default function Dashboard() {
           <div className="notice">
             <Info size={18} />
             <span>
-              Données entièrement fictives. Calculs HT indicatifs, aucun
+              Données commerciales fictives hors module Strategy. Calculs HT indicatifs, aucun
               fournisseur ni compte marketplace connecté.
             </span>
           </div>
@@ -531,6 +534,7 @@ export default function Dashboard() {
               </button>
             </div>
           )}
+          {page === "strategy" && <Strategy />}
           {page === "overview" && (
             <>
               <div className="metrics">

@@ -1,0 +1,2 @@
+# Seasonal & Event Intelligence
+Calendar rules and illustrative category hypotheses only. No observed demand, forecast, live supplier lead time or verified profitability. Date defaults to UTC; editable. 30/60/90-day horizon, per-market filters, configurable total lead time and safety buffer. Latest order date is assumed selling-window start minus lead and buffer. Google Trends links are manual searches in French, not integrations. School and summer dates are approximate; country coverage is incomplete. No commercial action or paid service.

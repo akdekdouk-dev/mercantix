@@ -1,0 +1,10 @@
+import {test} from "node:test";
+import assert from "node:assert/strict";
+import {summarizeHistory} from "../lib/supplier-overview.ts";
+const row={title:"Synthetic test fixture",url:"https://www.alibaba.com/product-detail/test",price:2,currency:"USD",moq:"10",supplier:"Fixture"};
+const old={source:"alibaba",query:"old",observedAt:"2026-01-01T10:00:00Z",fetchedAt:null,rows:[row]};
+const newer={...old,query:"new",observedAt:"2026-01-02T10:00:00Z",rows:[{...row,price:3}]};
+test("empty real history is zero, not demo",()=>{const r=summarizeHistory([]);assert.equal(r.offers.length,0);assert.equal(r.searchCount,0);assert.equal(r.supplierCount,0);assert.equal(r.latest,null);});
+test("duplicate product URLs keep latest observed price and count supplier once",()=>{const r=summarizeHistory([old,newer]);assert.equal(r.searchCount,2);assert.equal(r.offers.length,1);assert.equal(r.offers[0].price,3);assert.equal(r.supplierCount,1);assert.equal(r.latest,newer.observedAt);});
+test("reject unsafe links and incompatible currency; count observations per platform",()=>{const r=summarizeHistory([{...old,rows:[row,{...row,url:"https://alibaba.com.evil.example/test"},{...row,url:"javascript:alert(1)"},{...row,currency:"EUR"}]},{...newer,source:"1688",rows:[{...row,url:"https://detail.1688.com/offer/123.html",currency:"CNY",supplier:"Inconnu",moq:null}]}]);assert.equal(r.offers.length,2);assert.equal(r.supplierCount,1);assert.deepEqual(r.platforms.map(p=>p.offers),[1,1]);assert.equal(r.offers[0].moq,null);});
+test("malformed history is unavailable rather than a false zero",()=>{assert.throws(()=>summarizeHistory(undefined));assert.throws(()=>summarizeHistory([{source:"alibaba",rows:[]}]));});

@@ -1,6 +1,7 @@
 "use client";
 import Strategy from "./strategy";
 import SupplierLive from "./supplier-live";
+import RealOverview from "./real-overview";
 import Seasonal from "./seasonal";
 import ObservedCatalog from "./observed-catalog";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
@@ -13,7 +14,6 @@ import {
   ChartNoAxesCombined,
   CheckCircle2,
   ChevronRight,
-  CircleDollarSign,
   Globe2,
   LayoutDashboard,
   PackageSearch,
@@ -67,7 +67,7 @@ type Page = (typeof nav)[number]["id"];
 const metadata: Record<Page, [string, string]> = {
   overview: [
     "Vue d’ensemble",
-    "Pilotez vos opportunités de commerce de gros et de revente au détail.",
+    "Consultez les offres fournisseurs réellement enregistrées par Mercantix.",
   ],
   seasonal: ["Seasonal & Event Intelligence", "Anticipez les événements et les fenêtres d’achat."],
   market: [
@@ -188,30 +188,6 @@ function Tag({
     </span>
   );
 }
-function Metric({
-  label,
-  value,
-  detail,
-  icon: Icon,
-}: {
-  label: string;
-  value: string;
-  detail: string;
-  icon: typeof Activity;
-}) {
-  return (
-    <div className="metric">
-      <div className="metric-label">
-        {label}
-        <span className="metric-icon">
-          <Icon size={18} />
-        </span>
-      </div>
-      <strong>{value}</strong>
-      <small>{detail}</small>
-    </div>
-  );
-}
 const lookup = (p: Purchase) =>
   opportunities.find(
     (o) => o.offer.id === p.offerId && o.market.id === p.marketId,
@@ -304,13 +280,6 @@ export default function Dashboard() {
   );
   const active = opportunities.find((o) => o.id === selected)!;
   const stock = ledger.purchases.reduce((n, p) => n + remaining(ledger, p), 0);
-  const capital = ledger.purchases.reduce(
-    (n, p) =>
-      n +
-      (p.status === "planned" ? p.quantity : remaining(ledger, p)) * p.landed,
-    0,
-  );
-  const profit = ledger.sales.reduce((n, s) => n + s.profit, 0);
   const received = ledger.purchases.filter((p) => remaining(ledger, p) > 0);
   const salePurchase = received.find((p) => p.id === saleId) || received[0];
   const stressed = scenario(
@@ -510,9 +479,9 @@ export default function Dashboard() {
           </div>
           <div className="top-actions">
             <span className="demo-pill">
-              <span /> {page === "sourcing" ? "LIVE" : "MODE DÉMO"}
+              <span /> {page === "overview" ? "DONNÉES OBSERVÉES" : page === "sourcing" ? "LIVE" : "MODE DÉMO"}
             </span>
-            <button
+            {page !== "overview" && <button
               className="icon-btn"
               title="Réinitialiser la simulation"
               aria-label="Réinitialiser la simulation"
@@ -531,7 +500,7 @@ export default function Dashboard() {
               }}
             >
               <RotateCcw size={17} />
-            </button>
+            </button>}
           </div>
         </header>
         <div className="content">
@@ -540,12 +509,12 @@ export default function Dashboard() {
               <h1>{metadata[page][0]}</h1>
               <p>{metadata[page][1]}</p>
             </div>
-            {page !== "sourcing" && <span className="date">Jeu de données : 27 déc. 2026</span>}
+            {page !== "sourcing" && page !== "overview" && <span className="date">Jeu de données : 27 déc. 2026</span>}
           </div>
           <div className="notice">
             <Info size={18} />
             <span>
-              {page === "sourcing" ? "Offres fournisseurs récupérées via API.SH. Prix affichés à confirmer ; aucun achat ni estimation de marge réelle." : "Données commerciales fictives dans les modules de simulation. Supplier Sourcing interroge les fournisseurs via API.SH ; Strategy utilise des statistiques publiques. Aucun compte de vente connecté."}
+              {page === "overview" ? "Cette vue lit exclusivement l’historique réel enregistré dans Neon. Aucun appel fournisseur lors du chargement ou de l’actualisation." : page === "sourcing" ? "Offres fournisseurs récupérées via API.SH. Prix affichés à confirmer ; aucun achat ni estimation de marge réelle." : "Données commerciales fictives dans les modules de simulation. Supplier Sourcing interroge les fournisseurs via API.SH ; Strategy utilise des statistiques publiques. Aucun compte de vente connecté."}
             </span>
           </div>
           {message && (
@@ -565,120 +534,7 @@ export default function Dashboard() {
           {page === "observed" && <ObservedCatalog />}
           {page === "seasonal" && <Seasonal />}
           {page === "strategy" && <Strategy />}
-          {page === "overview" && (
-            <>
-              <div className="metrics">
-                <Metric
-                  label="Opportunités"
-                  value={String(opportunities.length)}
-                  detail="3 marchés fictifs"
-                  icon={Activity}
-                />
-                <Metric
-                  label="Capital engagé"
-                  value={money(capital)}
-                  detail="Commandes + stock restant"
-                  icon={CircleDollarSign}
-                />
-                <Metric
-                  label="Stock disponible"
-                  value={String(stock)}
-                  detail="Unités reçues et non vendues"
-                  icon={Boxes}
-                />
-                <Metric
-                  label="Profit réalisé simulé"
-                  value={money(profit)}
-                  detail="HT, après coûts modélisés"
-                  icon={BarChart3}
-                />
-              </div>
-              <div className="split">
-                <Card
-                  title="Potentiel par marché"
-                  action={
-                    <span className="subtle">Meilleur ROI par marché</span>
-                  }
-                >
-                  <div className="bars">
-                    {Object.entries(countryName).map(([k, v]) => {
-                      const best = Math.max(
-                        ...opportunities
-                          .filter((o) => o.market.country === k)
-                          .map((o) => o.economics.roi),
-                      );
-                      return (
-                        <div className="bar-row" key={k}>
-                          <span>{v}</span>
-                          <div className="bar-track">
-                            <div
-                              style={{
-                                width:
-                                  Math.min(100, Math.max(0, best * 70)) + "%",
-                              }}
-                            />
-                          </div>
-                          <b>{percent(best)}</b>
-                        </div>
-                      );
-                    })}
-                  </div>
-                  <button
-                    className="text-button padded"
-                    onClick={() => go("market")}
-                  >
-                    Analyser les marchés <ChevronRight size={15} />
-                  </button>
-                </Card>
-                <Card title="Cycle de simulation">
-                  <div className="steps">
-                    {[
-                      {
-                        n: ledger.purchases.length,
-                        label: "Commandes préparées",
-                      },
-                      {
-                        n: ledger.purchases.filter(
-                          (p) => p.status === "received",
-                        ).length,
-                        label: "Commandes réceptionnées",
-                      },
-                      { n: ledger.sales.length, label: "Ventes enregistrées" },
-                    ].map((s, i) => (
-                      <div key={s.label}>
-                        <span className="step-num">{i + 1}</span>
-                        <span>{s.label}</span>
-                        <b>{s.n}</b>
-                      </div>
-                    ))}
-                  </div>
-                  <button
-                    className="text-button padded"
-                    onClick={() => go("procurement")}
-                  >
-                    Gérer les achats <ChevronRight size={15} />
-                  </button>
-                </Card>
-              </div>
-              <Card
-                title="Meilleures opportunités"
-                action={
-                  <button
-                    className="text-button"
-                    onClick={() => go("opportunities")}
-                  >
-                    Tout afficher <ChevronRight size={15} />
-                  </button>
-                }
-              >
-                {opportunityTable(
-                  [...opportunities]
-                    .sort((a, b) => b.economics.roi - a.economics.roi)
-                    .slice(0, 5),
-                )}
-              </Card>
-            </>
-          )}
+          {page === "overview" && <RealOverview openSourcing={()=>go("sourcing")} />}
           {page === "opportunities" && (
             <Card title={filtered.length + " opportunités simulées"}>
               {filters}

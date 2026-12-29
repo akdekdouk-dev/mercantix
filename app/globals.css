@@ -759,3 +759,28 @@ main {
 .overview-more {display:flex;justify-content:center;padding:16px;}
 .overview-real td:first-child {min-width:210px;max-width:340px;overflow-wrap:anywhere;white-space:normal;}
 @media(max-width:600px){.overview-platforms,.overview-filters {grid-template-columns:1fr;}.overview-actions {width:100%;}.overview-actions>button {flex:1 1 100%;}}
+
+/* Product photography comes from the exact supplier offer, never a stock photo. */
+.product-photo {width:100%;aspect-ratio:4/3;min-width:0;background:#f5f7f8;border-radius:10px;display:grid;place-items:center;overflow:hidden;border:1px solid var(--line);}
+.product-photo img {width:100%;height:100%;object-fit:contain;display:block;background:white;}
+.product-photo.compact {width:70px;height:70px;aspect-ratio:1;flex:0 0 70px;border-radius:7px;}
+.photo-fallback {display:flex;flex-direction:column;align-items:center;gap:8px;color:var(--muted);font-size:11px;}
+.product-title-block {min-width:0;}
+.product-title,.live-offer h3.product-title {font-size:13px;font-weight:600;line-height:1.45;margin:0;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere;white-space:normal;}
+.product-title.expanded,.live-offer h3.product-title.expanded {display:block;overflow:visible;}
+.product-title-more {display:block;font-size:11px;font-weight:600;color:var(--accent);border:0;background:none;padding:3px 0;text-align:left;}
+.product-title-more:hover {text-decoration:underline;}
+.live-offer .live-supplier {font-size:11px;}
+.live-offer .live-price strong {font-size:19px;}
+.overview-product {display:flex;gap:10px;align-items:center;min-width:0;}
+.overview-real td:first-child {min-width:230px;}
+.image-recovery {padding:12px 20px;display:flex;align-items:center;flex-wrap:wrap;gap:12px;border-bottom:1px solid var(--line);}
+.image-recovery>div {flex:1;min-width:180px;}
+.image-recovery small {display:block;font-size:12px;color:var(--muted);margin-top:4px;}
+.image-recovery details {width:100%;font-size:12px;color:var(--muted);}
+.image-recovery form {display:flex;gap:10px;align-items:end;padding-top:10px;}
+.image-recovery form .field {flex:1;}
+.sidebar nav {overflow-x:hidden;grid-template-columns:minmax(0,1fr);}
+.nav-item {min-width:0;white-space:normal;line-height:1.25;}
+.nav-item svg {flex-shrink:0;}
+.nav-item span {min-width:0;overflow-wrap:anywhere;}

@@ -31,3 +31,20 @@ export async function recentSnapshots(){
  const rows=await sql("SELECT payload::text AS payload FROM (SELECT DISTINCT ON (source,query_key) payload,observed_at,id FROM supplier_search_snapshots ORDER BY source,query_key,observed_at DESC,id DESC) latest ORDER BY observed_at DESC,id DESC LIMIT 100");
  return rows.map(r=>JSON.parse(String(r.payload)));
 }
+
+// Add only missing image URLs, preserving snapshot timestamps, rows, prices and order.
+export async function enrichSnapshotImages(source:string,query:string,images:Record<string,string>){
+ if(!Object.keys(images).length)return 0;
+ const rows=await sql(`UPDATE supplier_search_snapshots AS s
+ SET payload=jsonb_set(s.payload,'{rows}',(
+   SELECT jsonb_agg(CASE WHEN COALESCE(r.item->>'imageUrl','')='' AND ($3::jsonb ? (r.item->>'url'))
+     THEN jsonb_set(r.item,'{imageUrl}',$3::jsonb -> (r.item->>'url'),true) ELSE r.item END ORDER BY r.ord)
+   FROM jsonb_array_elements(s.payload->'rows') WITH ORDINALITY AS r(item,ord)
+ ),false)
+ WHERE s.source=$1 AND s.query_key=$2 AND EXISTS (
+   SELECT 1 FROM jsonb_array_elements(s.payload->'rows') AS r(item)
+   WHERE COALESCE(r.item->>'imageUrl','')='' AND ($3::jsonb ? (r.item->>'url'))
+ )
+ RETURNING id`,[source,normalizeQuery(query),JSON.stringify(images)]);
+ return rows.length;
+}

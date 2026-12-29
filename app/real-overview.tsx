@@ -1,4 +1,5 @@
 "use client";
+import {ProductPhoto,ProductTitle} from "./product-visual";
 import {useEffect,useState} from "react";
 import {Activity, Database, ExternalLink, Globe2, PackageSearch, RefreshCw, Search, Users} from "lucide-react";
 import {summarizeHistory,type Platform} from "../lib/supplier-overview";
@@ -16,6 +17,21 @@ export default function RealOverview({openSourcing}:{openSourcing:()=>void}) {
   const [platform,setPlatform] = useState<"all"|Platform>("all");
   const [query,setQuery] = useState("");
   const [limit,setLimit] = useState(pageSize);
+  const [recovering,setRecovering] = useState(false);
+  const [recoveryNote,setRecoveryNote] = useState("");
+  const [requestId,setRequestId] = useState("");
+  async function recoverImages(id?:string){
+    if(recovering)return;
+    setRecovering(true);setRecoveryNote("");
+    try{
+      const res=await fetch("/api/supplier-images",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({confirm:true,...(id?{requestId:id}:{})})});
+      const result=await res.json();
+      if(!res.ok)throw Error(result.error??"Récupération indisponible.");
+      setRecoveryNote(result.added+" photo(s) récupérée(s) · "+result.remaining+" encore indisponible(s). Aucune nouvelle collecte.");
+      setRefresh(v=>v+1);
+    }catch(e){setRecoveryNote(e instanceof Error?e.message:"Récupération indisponible.");}
+    finally{setRecovering(false);}
+  }
   useEffect(()=>{
     const controller = new AbortController();
     setState({status:"loading"});
@@ -66,13 +82,19 @@ export default function RealOverview({openSourcing}:{openSourcing:()=>void}) {
     </div>
     <div className="panel">
       <div className="panel-head"><h2>Offres fournisseurs observées</h2>{data&&<span className="subtle">{filtered.length} offre(s)</span>}</div>
+      {data&&data.offers.some(o=>!o.imageUrl)&&<div className="image-recovery">
+        <div><strong>Photos manquantes : {data.offers.filter(o=>!o.imageUrl).length}</strong><small>Récupération depuis les anciennes réponses API.SH, sans nouvelle collecte.</small></div>
+        <button type="button" className="live-refresh" disabled={recovering} onClick={()=>void recoverImages()}>{recovering?"Récupération…":"Récupérer les photos · 0 crédit"}</button>
+        <details><summary>Récupération par identifiant de requête</summary><form onSubmit={e=>{e.preventDefault();void recoverImages(requestId.trim())}}><label className="field">Request ID API.SH<input value={requestId} onChange={e=>setRequestId(e.target.value)} placeholder="Identifiant dans les logs API.SH" required pattern="[0-9a-fA-F-]{36}"/></label><button className="live-refresh" disabled={recovering||!requestId.trim()}>Récupérer</button></form></details>
+      </div>}
+      {recoveryNote&&<p role="status" className="panel-note">{recoveryNote}</p>}
       {state.status==="loading"?<p className="overview-empty">Chargement de l’historique…</p>:state.status==="unavailable"?<p className="overview-empty">Impossible de charger les offres enregistrées. Réessayez avec Actualiser depuis Neon.</p>:data?.offers.length===0?
         <div className="overview-empty"><PackageSearch size={28}/><strong>Aucune offre enregistrée</strong><p>{data.searchCount ? "Les recherches enregistrées ne contiennent aucune offre exploitable." : "Lancez une première collecte dans Supplier Sourcing pour alimenter cette vue."} Actualiser ne consomme aucun crédit API.SH.</p><button className="primary" onClick={openSourcing}>Ouvrir Supplier Sourcing</button></div>:
         <>
           <div className="overview-filters"><label className="field">Rechercher dans les offres<input value={query} onChange={e=>{setQuery(e.target.value);setLimit(pageSize)}} placeholder="Produit, fournisseur, requête"/></label>
           <label className="field">Plateforme<select value={platform} onChange={e=>{setPlatform(e.target.value as "all"|Platform);setLimit(pageSize)}}><option value="all">Toutes</option><option value="alibaba">Alibaba</option><option value="1688">1688</option></select></label></div>
           {filtered.length===0?<p className="overview-empty">Aucune offre pour ces filtres.</p>:<div className="table-scroll"><table><thead><tr>{["Produit","Source / fournisseur","Prix affiché","MOQ","Date de collecte","Lien"].map(h=><th key={h}>{h}</th>)}</tr></thead><tbody>
-            {filtered.slice(0,limit).map(o=><tr key={o.source+o.url}><td><b>{o.title}</b><small>Recherche : {o.query}</small></td><td>{name(o.source)}<small>{o.supplier}</small></td><td><b>{price(o.price,o.currency)}</b><small>À confirmer</small></td><td>{o.moq??"Non indiqué"}</td><td>{date(o.observedAt)}<small>Source : {date(o.fetchedAt)}</small></td><td><a className="text-button" href={o.url} target="_blank" rel="noopener noreferrer">Voir <ExternalLink size={14}/></a></td></tr>)}
+            {filtered.slice(0,limit).map(o=><tr key={o.source+o.url}><td><div className="overview-product"><ProductPhoto imageUrl={o.imageUrl} title={o.title} compact/><ProductTitle title={o.title}/></div><small>Recherche : {o.query}</small></td><td>{name(o.source)}<small>{o.supplier}</small></td><td><b>{price(o.price,o.currency)}</b><small>À confirmer</small></td><td>{o.moq??"Non indiqué"}</td><td>{date(o.observedAt)}<small>Source : {date(o.fetchedAt)}</small></td><td><a className="text-button" href={o.url} target="_blank" rel="noopener noreferrer">Voir <ExternalLink size={14}/></a></td></tr>)}
           </tbody></table></div>}
           {filtered.length>limit&&<div className="overview-more"><button className="live-refresh" onClick={()=>setLimit(n=>n+pageSize)}>Afficher plus ({Math.min(limit,filtered.length)}/{filtered.length})</button></div>}
         </>}

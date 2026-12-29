@@ -1,7 +1,8 @@
+import {supplierImage} from "./supplier-images.ts";
 export type Platform = "alibaba" | "1688";
 export type ObservedOffer = {
   source: Platform; query: string; observedAt: string; fetchedAt: string | null;
-  title: string; url: string; price: number; currency: "USD" | "CNY";
+  title: string; url: string; imageUrl:string|null; price: number; currency: "USD" | "CNY";
   moq: string | null; supplier: string;
 };
 type Snapshot = { source: Platform; query: string; observedAt: string; fetchedAt: string | null; rows: unknown[] };
@@ -30,7 +31,7 @@ export function summarizeHistory(history: unknown) {
     const key = s.source + ":" + url.href;
     if (unique.has(key)) continue;
     unique.set(key, {source:s.source, query:s.query, observedAt:s.observedAt, fetchedAt:s.fetchedAt,
-      title:r.title, url:url.href, price:r.price, currency:s.source === "alibaba" ? "USD" : "CNY",
+      title:r.title, url:url.href, imageUrl:supplierImage(r.imageUrl), price:r.price, currency:s.source === "alibaba" ? "USD" : "CNY",
       moq:typeof r.moq === "string" && r.moq.trim() ? r.moq : null,
       supplier:typeof r.supplier === "string" && r.supplier.trim() ? r.supplier.trim() : "Inconnu"});
   }

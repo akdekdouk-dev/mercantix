@@ -784,3 +784,19 @@ main {
 .nav-item {min-width:0;white-space:normal;line-height:1.25;}
 .nav-item svg {flex-shrink:0;}
 .nav-item span {min-width:0;overflow-wrap:anywhere;}
+
+/* Explicit widths prevent long supplier names from taking over the product column. */
+.overview-offers-table {table-layout:fixed;min-width:860px;width:100%;white-space:normal;}
+.overview-offers-table th,.overview-offers-table td {padding:12px 10px;overflow-wrap:anywhere;vertical-align:middle;}
+.overview-real .overview-offers-table td:first-child {min-width:0;max-width:none;padding-left:17px;}
+.overview-offers-table th:first-child {padding-left:17px;}
+.overview-offers-table .overview-product {align-items:center;}
+.overview-offers-table .product-title-block {flex:1;min-width:0;}
+.overview-offers-table .overview-supplier-cell strong {font-size:12px;font-weight:650;}
+.overview-offers-table .overview-supplier-cell small {font-size:10px;line-height:1.35;overflow-wrap:anywhere;}
+.overview-offers-table td:last-child a {white-space:nowrap;display:inline-flex;align-items:center;gap:3px;}
+.product-photo.compact {width:80px;height:80px;flex-basis:80px;}
+.product-photo.compact .photo-fallback span {font-size:9px;text-align:center;line-height:1.15;}
+.product-photo.photo-zoom-trigger {padding:0;cursor:zoom-in;position:relative;}
+.product-photo-preview {position:fixed;z-index:1000;border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 40px #111e3340;background:white;overflow:hidden;pointer-events:none;}
+.product-photo-preview img {width:100%;height:100%;object-fit:contain;display:block;}

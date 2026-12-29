@@ -22,3 +22,13 @@ Les conditions de réutilisation des contenus fournisseurs s'appliquent.
 Les titres sont affichés sur deux lignes avec expansion locale, dans les cartes
 et dans le tableau. La navigation latérale autorise les retours à la ligne.
 Tests : tests/supplier-images.test.ts.
+
+## Ajustement de la vue
+La table utilise des largeurs fixes : Produit 42 %, Fournisseur 15 %, les
+autres colonnes se partagent le solde. Les miniatures (80 px) s'agrandissent au
+survol, au focus clavier ou au clic. Escape, le défilement ou la perte de focus
+ferment l'aperçu ; la photo reste la même que celle enregistrée. L'interface
+distingue URL non enregistrée et image inaccessible, et indique le nombre de
+photos enregistrées. Les logs JSON et NDJSON et réponses archivées encapsulées
+sont acceptés avec des diagnostics explicites. Le fallback par Request ID reste
+disponible et ne lance aucune nouvelle collecte.

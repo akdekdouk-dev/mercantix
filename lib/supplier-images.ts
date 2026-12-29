@@ -18,20 +18,38 @@ export function productImage(p:unknown):string|null {
 export function requestID(value:unknown):value is string {
   return typeof value==="string" && /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(value);
 }
-export function recoveryIds(ndjson:string):string[] {
+export function recoveryIds(text:string):string[] {
   const ids=new Set<string>();
-  for(const line of ndjson.split(/\r?\n/)){
-    if(!line.trim())continue;
-    try{const item:unknown=JSON.parse(line);if(!record(item))continue;
-      const id=item.request_id??item.id;
-      if(requestID(id))ids.add(id);
-    }catch{/* skip malformed lines */}
-    if(ids.size>=5)break;
+  function visit(item:unknown,depth=0){
+    if(depth>3||ids.size>=5)return;
+    if(Array.isArray(item)){for(const row of item){visit(row,depth+1);if(ids.size>=5)break;}return;}
+    if(!record(item))return;
+    const id=item.request_id??item.requestId??item.id;
+    if(requestID(id))ids.add(id);
+    for(const key of ["logs","items","data","results","rows","records"]){
+      if(item[key]!==undefined)visit(item[key],depth+1);
+    }
+  }
+  try{visit(JSON.parse(text));}catch{
+    for(const line of text.split(/\r?\n/)){
+      if(!line.trim())continue;
+      try{visit(JSON.parse(line));}catch{/* skip malformed lines */}
+      if(ids.size>=5)break;
+    }
   }
   return [...ids];
 }
 // Only allow enrichment using an exact source and product URL from the past search response.
-export function recoveredImages(data:unknown) {
+export function recoveredImages(data:unknown,depth=0):{source:ImagePlatform;query:string;images:Record<string,string>}|null {
+  if(depth>2||!record(data)||data.success===false)return null;
+  if(!Array.isArray(data.products)&&!Array.isArray(data.items)){
+    for(const field of ["data","response","result","body"]){
+      const nested=data[field];
+      if(record(nested)){const r=recoveredImages(nested,depth+1);if(r)return r;}
+      if(typeof nested==="string"&&nested.length<3000000){try{const r=recoveredImages(JSON.parse(nested),depth+1);if(r)return r;}catch{/* not JSON */}}
+    }
+    return null;
+  }
   if(!record(data)||data.success===false||typeof data.query!=="string"||!data.query.trim()||data.query.length>100) return null;
   const source:ImagePlatform|null=Array.isArray(data.products)?"alibaba":Array.isArray(data.items)?"1688":null;
   if(!source)return null;

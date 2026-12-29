@@ -25,3 +25,9 @@ test("overview preserves verified image or explicit absence",()=>{
  const summary=summarizeHistory([s]);
  assert.equal(summary.offers[0].imageUrl,image);assert.equal(summary.offers[1].imageUrl,null);
 });
+test("JSON log envelopes and nested archived responses are accepted",()=>{
+ const id="00000000-0000-0000-0000-000000000001";
+ assert.deepEqual(recoveryIds(JSON.stringify({data:{logs:[{requestId:id}]}})),[id]);
+ const r=recoveredImages({response:{body:JSON.stringify({query:"fixture",products:[{url:"https://www.alibaba.com/test",image}]})}});
+ assert.equal(r?.images["https://www.alibaba.com/test"],image);
+});

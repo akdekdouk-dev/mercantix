@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import {withTrust} from "../../../lib/trust-server";
 import {productImage} from "../../../lib/supplier-images";
 import {initialize,saveSnapshot} from "../../../lib/supplier-db";
 export const runtime = "nodejs";
@@ -35,6 +36,6 @@ export async function POST(req: NextRequest) {
  });
  const result={source,query:q,rows,creditsUsed:typeof data.credits_used==="number"?data.credits_used:null,cached:typeof data.cached==="boolean"?data.cached:null,fetchedAt:typeof data.fetched_at==="string"?data.fetched_at:null,observedAt:new Date().toISOString()};
  let persisted=false;try{await saveSnapshot(result);persisted=true;}catch{/* Return paid result even if storage fails; never retry supplier. */}
- return reply({...result,persisted});
+ return reply({...result,rows:result.rows.map(withTrust),persisted});
  }catch{return reply({error:"Recherche impossible, aucun retry automatique"},502)}
 }

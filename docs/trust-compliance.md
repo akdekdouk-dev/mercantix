@@ -1,0 +1,5 @@
+# Trust, Compliance & Protection — baseline
+Research remains available, but all observed supplier offers are pending verification. API responses compute trust on the server; historical data is not rewritten. The UI labels every current real offer as blocked. Existing demo transactions remain simulations.
+The evaluator requires eight independent, scoped, reviewed and dated checks. Any applicable known failure rejects, missing/expired evidence blocks. An eligible result is necessary but not sufficient for a real transaction. No profitability override. Platform badges and catalog presence are not evidence of EU conformity.
+The baseline is not a legal rules database. Future work: authenticated reviewers, durable evidence and decision audit, product identity and country/category-specific versioned requirements, recall monitoring, resolution of failures, human approval, server enforcement in every real transaction handler. No real transaction handler exists; the current server guard always refuses commercial actions. Do not enable them until these prerequisites are complete.
+No new API calls, subscriptions, purchases or publication are needed for this change.

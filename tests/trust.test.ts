@@ -1,0 +1,12 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {evaluate,checks,policyVersion,type Scope,type Evidence} from "../lib/trust.ts";
+import {observedOfferDecision,requireCommercialEligibility} from "../lib/trust-server.ts";
+const scope:Scope={offerId:"offer",supplierId:"supplier",market:"FR",category:"tools"};
+const now=Date.parse("2026-12-30T00:00:00Z");
+const evidence:Evidence[]=checks.map(check=>({check,outcome:"pass",scope,policy:policyVersion,reference:"reviewed-document",reviewedBy:"reviewer",reviewedAt:"2026-12-29T00:00:00Z",expiresAt:"2027-01-01T00:00:00Z"}));
+test("missing evidence blocks",()=>assert.equal(evaluate(scope,[],now).status,"pending_verification"));
+test("all scoped current evidence required",()=>{assert.equal(evaluate(scope,evidence,now).allowed,true);assert.equal(evaluate(scope,evidence.slice(1),now).allowed,false)});
+test("failure wins over passes even after expiry",()=>{const fail:Evidence={...evidence[0],outcome:"fail",expiresAt:"2026-12-29T12:00:00Z"};assert.equal(evaluate(scope,[...evidence,fail],now).status,"rejected")});
+test("expired or mismatched evidence cannot pass",()=>{assert.equal(evaluate(scope,evidence,Date.parse("2027-01-02")).allowed,false);assert.equal(evaluate({...scope,market:"DE"},evidence,now).allowed,false);assert.equal(evaluate(scope,evidence.map(e=>({...e,policy:"old"})),now).allowed,false)});
+test("current real offers and every commercial action fail closed",()=>{assert.equal(observedOfferDecision("offer").allowed,false);for(const action of ["purchase","import","publish","sell"] as const)assert.throws(()=>requireCommercialEligibility("offer","FR",action),/bloquée/)});

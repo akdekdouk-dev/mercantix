@@ -1,5 +1,6 @@
 "use client";
 import Strategy from "./strategy";
+import RetailIntelligence from "./retail-intelligence";
 import SupplierLive from "./supplier-live";
 import RealOverview from "./real-overview";
 import Seasonal from "./seasonal";
@@ -72,7 +73,7 @@ const metadata: Record<Page, [string, string]> = {
   seasonal: ["Seasonal & Event Intelligence", "Anticipez les événements et les fenêtres d’achat."],
   market: [
     "Market Intelligence",
-    "Comparez des prix, historiques et estimations fictifs par marché.",
+    "Découverte ciblée et accès aux données des marketplaces.",
   ],
   sourcing: [
     "Supplier Sourcing",
@@ -196,6 +197,7 @@ const uniqueId = () => crypto.randomUUID();
 
 export default function Dashboard() {
   const [page, setPage] = useState<Page>("overview");
+  const [retailQuery,setRetailQuery]=useState("");
   useEffect(() => { if (new URLSearchParams(window.location.search).get("section") === "sourcing") setPage("sourcing"); }, []);
   const [open, setOpen] = useState(false);
   const [country, setCountry] = useState("all");
@@ -479,7 +481,7 @@ export default function Dashboard() {
           </div>
           <div className="top-actions">
             <span className="demo-pill">
-              <span /> {page === "overview" ? "DONNÉES OBSERVÉES" : page === "sourcing" ? "LIVE" : "MODE DÉMO"}
+              <span /> {page === "overview" ? "DONNÉES OBSERVÉES" : page === "sourcing" ? "LIVE" : page === "market" ? "RECHERCHE MARCHÉ" : "MODE DÉMO"}
             </span>
             {page !== "overview" && <button
               className="icon-btn"
@@ -509,7 +511,7 @@ export default function Dashboard() {
               <h1>{metadata[page][0]}</h1>
               <p>{metadata[page][1]}</p>
             </div>
-            {page !== "sourcing" && page !== "overview" && <span className="date">Jeu de données : 27 déc. 2026</span>}
+            {page !== "sourcing" && page !== "overview" && page !== "market" && <span className="date">Jeu de données : 27 déc. 2026</span>}
           </div>
           <div className="notice">
             <Info size={18} />
@@ -534,14 +536,15 @@ export default function Dashboard() {
           {page === "observed" && <ObservedCatalog />}
           {page === "seasonal" && <Seasonal />}
           {page === "strategy" && <Strategy />}
-          {page === "overview" && <RealOverview openSourcing={()=>go("sourcing")} />}
+          {page === "overview" && <RealOverview openSourcing={()=>go("sourcing")} openMarket={(q)=>{setRetailQuery(q);go("market")}} />}
           {page === "opportunities" && (
             <Card title={filtered.length + " opportunités simulées"}>
               {filters}
               {opportunityTable(filtered)}
             </Card>
           )}
-          {page === "market" && (
+          {page === "market" && <RetailIntelligence initialQuery={retailQuery}/>}
+          {false && page === "market" && (
             <Card title="Observations par marché">
               {filters}
               {visibleMarkets.length ? (

@@ -11,7 +11,7 @@ const date = (value:string|null) => value ? new Intl.DateTimeFormat("fr-FR",{dat
 const price = (amount:number,currency:string) => new Intl.NumberFormat("fr-FR",{style:"currency",currency,maximumFractionDigits:4}).format(amount);
 const pageSize = 12;
 
-export default function RealOverview({openSourcing}:{openSourcing:()=>void}) {
+export default function RealOverview({openSourcing,openMarket}:{openSourcing:()=>void;openMarket:(q:string)=>void}) {
   const [state,setState] = useState<State>({status:"loading"});
   const [refresh,setRefresh] = useState(0);
   const [platform,setPlatform] = useState<"all"|Platform>("all");
@@ -81,7 +81,8 @@ export default function RealOverview({openSourcing}:{openSourcing:()=>void}) {
       })}</div>
     </div>
     <div className="panel">
-      <div className="panel-head"><h2>Offres fournisseurs observées</h2>{data&&<span className="subtle">{filtered.length} offre(s) · {data.offers.filter(o=>o.imageUrl).length}/{data.offers.length} photos enregistrées</span>}</div>
+      <div className="panel-head"><h2>Offres fournisseurs observées · historique</h2>{data&&<span className="subtle">{filtered.length} offre(s) · {data.offers.filter(o=>o.imageUrl).length}/{data.offers.length} photos enregistrées</span>}</div>
+      <p className="panel-note">Échantillon des recherches précédentes, sans classement commercial. Ce filtre ne consulte que Neon, pas les catalogues fournisseurs.</p>
       {data&&data.offers.some(o=>!o.imageUrl)&&<div className="image-recovery">
         <div><strong>Photos manquantes : {data.offers.filter(o=>!o.imageUrl).length}</strong><small>Récupération depuis les anciennes réponses API.SH, sans nouvelle collecte.</small></div>
         <button type="button" className="live-refresh" disabled={recovering} onClick={()=>void recoverImages()}>{recovering?"Récupération…":"Récupérer les photos · 0 crédit"}</button>
@@ -91,9 +92,9 @@ export default function RealOverview({openSourcing}:{openSourcing:()=>void}) {
       {state.status==="loading"?<p className="overview-empty">Chargement de l’historique…</p>:state.status==="unavailable"?<p className="overview-empty">Impossible de charger les offres enregistrées. Réessayez avec Actualiser depuis Neon.</p>:data?.offers.length===0?
         <div className="overview-empty"><PackageSearch size={28}/><strong>Aucune offre enregistrée</strong><p>{data.searchCount ? "Les recherches enregistrées ne contiennent aucune offre exploitable." : "Lancez une première collecte dans Supplier Sourcing pour alimenter cette vue."} Actualiser ne consomme aucun crédit API.SH.</p><button className="primary" onClick={openSourcing}>Ouvrir Supplier Sourcing</button></div>:
         <>
-          <div className="overview-filters"><label className="field">Rechercher dans les offres<input value={query} onChange={e=>{setQuery(e.target.value);setLimit(pageSize)}} placeholder="Produit, fournisseur, requête"/></label>
+          <div className="overview-filters"><label className="field">Rechercher dans les offres<input value={query} onChange={e=>{setQuery(e.target.value);setLimit(pageSize)}} placeholder="Filtrer l’historique local"/></label>
           <label className="field">Plateforme<select value={platform} onChange={e=>{setPlatform(e.target.value as "all"|Platform);setLimit(pageSize)}}><option value="all">Toutes</option><option value="alibaba">Alibaba</option><option value="1688">1688</option></select></label></div>
-          {filtered.length===0?<p className="overview-empty">Aucune offre pour ces filtres.</p>:<div className="table-scroll"><table className="overview-offers-table"><colgroup><col style={{width:"42%"}}/><col style={{width:"15%"}}/><col style={{width:"11%"}}/><col style={{width:"10%"}}/><col style={{width:"16%"}}/><col style={{width:"6%"}}/></colgroup><thead><tr>{["Produit","Source / fournisseur","Prix affiché","MOQ","Date de collecte","Lien"].map(h=><th key={h}>{h}</th>)}</tr></thead><tbody>
+          {filtered.length===0?<div className="overview-empty"><p>Aucune offre enregistrée pour ces filtres. Cela ne signifie pas une absence de produits ou de potentiel commercial.</p><button className="primary" onClick={()=>openMarket(query)}>Explorer cette catégorie côté marché</button></div>:<div className="table-scroll"><table className="overview-offers-table"><colgroup><col style={{width:"42%"}}/><col style={{width:"15%"}}/><col style={{width:"11%"}}/><col style={{width:"10%"}}/><col style={{width:"16%"}}/><col style={{width:"6%"}}/></colgroup><thead><tr>{["Produit","Source / fournisseur","Prix affiché","MOQ","Date de collecte","Lien"].map(h=><th key={h}>{h}</th>)}</tr></thead><tbody>
             {filtered.slice(0,limit).map(o=><tr key={o.source+o.url}><td><div className="overview-product"><ProductPhoto imageUrl={o.imageUrl} title={o.title} compact/><ProductTitle title={o.title}/></div><small>Recherche : {o.query}</small><span className="tag neutral" title="Fiabilité, protection et conformité non vérifiées. Achat et publication bloqués.">À vérifier · bloqué</span></td><td className="overview-supplier-cell"><strong>{name(o.source)}</strong><small>{o.supplier}</small></td><td><b>{price(o.price,o.currency)}</b><small>À confirmer</small></td><td>{o.moq??"Non indiqué"}</td><td>{date(o.observedAt)}<small>Source : {date(o.fetchedAt)}</small></td><td><a className="text-button" href={o.url} target="_blank" rel="noopener noreferrer">Voir <ExternalLink size={14}/></a></td></tr>)}
           </tbody></table></div>}
           {filtered.length>limit&&<div className="overview-more"><button className="live-refresh" onClick={()=>setLimit(n=>n+pageSize)}>Afficher plus ({Math.min(limit,filtered.length)}/{filtered.length})</button></div>}
